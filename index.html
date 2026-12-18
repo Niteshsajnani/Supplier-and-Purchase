@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AP Industry accounts portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mut:light-dark(#5b6470,#9aa4b0);--line:light-dark(#e3e6ea,#262c35);--soft:light-dark(#f4f6f8,#161b22);--red:#e6261f;--blue:light-dark(#0a5cff,#5b93ff);--amber:#ffb400;--green:light-dark(#00a05a,#2fcf86);--ac:var(--blue)}
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--soft)}
+button.pri{background:var(--ink);color:var(--bg)}
+button.ghost{background:none;border:1.5px solid var(--line)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{border-bottom:1.5px solid var(--line);background:var(--bg);position:relative;z-index:5}
+.top{max-width:1240px;margin:auto;padding:18px 20px 0;display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,4vw,38px)}
+.top p{margin:4px 0 0;color:var(--mut)}
+.mpick{display:flex;gap:8px;align-items:center}
+.mpick label{font-weight:600;color:var(--mut);font-size:14px}
+.mpick select{width:auto}
+nav{max-width:1240px;margin:auto;padding:14px 20px 0;overflow-x:auto}
+.metro{display:flex;position:relative;min-width:860px;padding-bottom:12px}
+.metro::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--red) 0 22%,var(--amber) 22% 33%,var(--blue) 33% 67%,var(--green) 67% 78%,var(--ink) 78%)}
+.metro a{flex:1;position:relative;text-decoration:none;color:var(--mut);font-weight:600;font-size:14px;padding-top:42px;text-align:center}
+.metro a::before{content:"";position:absolute;top:4px;left:50%;translate:-50% 0;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+.metro a[aria-current]{color:var(--ink)}
+.metro a[aria-current]::before{background:var(--ink);scale:1.15}
+#status{max-width:1240px;margin:auto;padding:0 20px;font-size:14px;color:var(--mut);min-height:22px}
+</style>
+<header>
+ <div class="top">
+  <div><h1>AP Industry accounts portal</h1><p>Sales &amp; stock declaration, creditors, purchases, transitors and TVA in one place</p></div>
+  <div><div class="mpick"><label for="gmonth">Working month</label><select id="gmonth"></select></div><div id="who" style="text-align:right;margin-top:6px"></div></div>
+ </div>
+ <nav aria-label="Sections"><div class="metro" id="nav">
+  <a href="#overview">Overview</a><a href="#sales">Sales declaration</a><a href="#stock">Stock year</a><a href="#creditors">Creditors</a><a href="#purchases">Purchases</a><a href="#pending">Invoices pending</a><a href="#transitors">Transitors</a><a href="#tva">TVA account</a><a href="#export">Export</a>
+ </div></nav>
+</header>
+<div id="status">Loading saved data…</div>
+<style>#gate{position:fixed;inset:0;background:var(--bg);z-index:40;display:grid;place-items:center;padding:20px}#gate[hidden]{display:none}#gate form{width:min(420px,100%);display:grid;gap:12px}#gate h2{font-size:32px}#gate .metro-bar{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--red) 0 25%,var(--amber) 25% 45%,var(--blue) 45% 70%,var(--green) 70% 85%,var(--ink) 85%)}#who{font-size:14px;color:var(--mut)}#who button{min-height:32px;padding:4px 12px;font-size:14px;margin-left:8px}</style>
+<div id="gate" hidden><form id="gform"><div class="metro-bar"></div><h2>AP Industry accounts portal</h2><div id="gbody"></div><p class="note" id="gmsg" role="status"></p></form></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:18px 20px 80px}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;margin:6px 0 18px}
+.head h2{font-size:clamp(28px,4.4vw,44px)}
+.head p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:8px solid var(--ac);margin-bottom:26px}
+.kpi{padding:14px 16px 16px 0}
+.kpi b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.hot b{color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px}
+h3{font-size:22px;margin:24px 0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}
+tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+td.neg{color:var(--green)}td.pos{color:var(--red)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:7.5em 1fr 8em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;background:var(--ac);border-radius:3px}
+.bar i+i{background:var(--amber)}
+.track{display:flex;background:var(--soft);border-radius:3px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.tag.warn{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.note{font-size:14px;color:var(--mut)}
+.cell{padding:2px 6px;min-height:38px;min-width:86px;border-color:transparent;background:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+.cell:hover{border-color:var(--line)}
+.ro{background:none;font-weight:800}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.empty{padding:40px 0;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px)}
+.toast[hidden]{display:none}
+.irb{width:24px;height:24px;min-height:0;padding:0;margin:2px 0 0;accent-color:var(--green);cursor:pointer}
+.toast button{background:var(--bg);color:var(--ink);min-height:36px;padding:6px 14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,96vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.dlg{padding:20px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.fg label{font-size:13px;font-weight:600;color:var(--mut);display:grid;gap:4px;align-content:start}
+.fg .w2{grid-column:span 2}
+@media(max-width:600px){.fg .w2{grid-column:auto}}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<main id="main"><p class="empty">Loading…</p></main>
+
+<dialog id="dlg"><form class="dlg" id="dform" method="dialog"></form></dialog>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const P=[['v15','Vitale 1.5 L','ctn'],['v350','Vitale 350 ml','ctn'],['v500','Vitale 500 ml','ctn'],['v189','Vitale 18.9 L','can'],['g189','Ginny 18.9 L','can'],['g16','Ginny 1.6 L','ctn'],['g600','Ginny 600 ml','ctn'],['g360','Ginny 360 ml','ctn']];
+const MOVE=[['open','Opening'],['prod','Production'],['lome','Sale Lomé'],['kara','Sale Kara'],['home','Home / adm'],['dmg','Damage'],['promo','Promo'],['exc','Excess'],['rest','Rest'],['fac','Factory'],['pl','Lomé shop'],['pgm','Grand Marché'],['pk','Kara'],['phys','Counted'],['diff','Diff']];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CATS=['Raw material','Spare parts','Maintenance','Chemicals','CSD','Transitor','Services','Other'];
+const MODES=['Bank transfer','Cheque','Cash','T-Money','Mobile money','Other'];
+const $=s=>document.querySelector(s), main=$('#main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>{const x=parseFloat(String(v??'').replace(/[\s,]/g,''));return isFinite(x)?x:0};
+const f0=v=>{v=Math.round(N(v));return v?v.toLocaleString('en-US'):'0'};
+const fq=v=>{v=N(v);return v?(Math.round(v*10)/10).toLocaleString('en-US'):''};
+const fm=v=>{const r=Math.round(N(v));return r?r.toLocaleString('en-US'):''};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mlabel=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const rid=()=>Math.random().toString(36).slice(2,10);
+
+const S={settings:{tvaRate:18,prices:{}},accounts:{},ledgers:{},months:{},ready:{},db:null};
+const H=window.claude?.hot;
+let UI={view:'overview',month:'',acct:'',pf:{y:'',m:'',cat:'',acct:'',q:'',pend:false,inv:''},ly:'',li:'',cq:'',bd:''};
+
+/* ---------- derived ---------- */
+function acctRows(id){
+  const out=[];
+  for(const [doc,L] of Object.entries(S.ledgers)) if(L.acct===id) (L.rows||[]).forEach((r,i)=>out.push({...r,_doc:doc,_k:doc+'#'+String(i).padStart(5,'0')}));
+  out.sort((a,b)=>(a.d||'').localeCompare(b.d||'')||a._k.localeCompare(b._k));
+  let b=0;for(const r of out){b+=N(r.debit)-N(r.pay);r._bal=b}
+  return out;
+}
+const isInv=r=>N(r.debit)>0&&!r.adj;
+const irBox=(doc,r)=>isInv(r)?`<input type="checkbox" class="irb" data-ir="${esc(doc)}|${esc(r.id)}"${r.ir?' checked':''} aria-label="Invoice received" title="${r.ir?'Invoice received':'Invoice missing'}">`:'';
+function acctSum(id){
+  let deb=0,pay=0,pend=0,last='',miss=0,missAmt=0;
+  for(const L of Object.values(S.ledgers)) if(L.acct===id) for(const r of L.rows||[]){deb+=N(r.debit);pay+=N(r.pay);if(isInv(r)&&!r.ir){miss++;missAmt+=N(r.debit)}if(N(r.qty)&&r.dlv!==undefined)pend+=Math.max(0,N(r.qty)-N(r.dlv));if((r.d||'')>last)last=r.d}
+  return {deb,pay,bal:deb-pay,pend,last,miss,missAmt};
+}
+function allRows(){const out=[];for(const [doc,L] of Object.entries(S.ledgers)){const a=S.accounts[L.acct];if(!a)continue;for(const r of L.rows||[])out.push({...r,_doc:doc,_a:L.acct,_an:a.name,_cat:a.cat,_t:a.type})}return out}
+const monthIds=()=>Object.keys(S.months).sort();
+function prevMonth(m){let [y,mm]=m.split('-').map(Number);mm--;if(!mm){mm=12;y--}return y+'-'+String(mm).padStart(2,'0')}
+function nextMonth(m){let [y,mm]=m.split('-').map(Number);mm++;if(mm>12){mm=1;y++}return y+'-'+String(mm).padStart(2,'0')}
+const restCache={};
+function stockOf(m,s){
+  const M=S.months[m];if(!M)return null;
+  const v=(M.stock||{})[s]||{};
+  const pm=prevMonth(m);
+  const open=S.months[pm]?stockOf(pm,s).rest:N(v.open);
+  const rest=open+N(v.prod)-N(v.lome)-N(v.kara)-N(v.home)-N(v.dmg)-N(v.promo)+N(v.exc);
+  const phys=N(v.fac)+N(v.pl)+N(v.pgm)+N(v.pk);
+  return {...v,open,rest,phys,diff:rest-phys,counted:['fac','pl','pgm','pk'].some(k=>v[k]!==undefined&&v[k]!=='')};
+}
+function salesOf(m){
+  const M=S.months[m]||{};const r=N(S.settings.tvaRate||18)/100;
+  const exo=(M.exo||[]).reduce((a,l)=>a+N(l.amt),0);
+  const total=N(M.total),taxable=total-exo,ht=taxable/(1+r),tva=ht*r;
+  const pr=S.settings.prices||{};let home=0,dmg=0,promo=0;
+  for(const [s] of P){const v=(M.stock||{})[s]||{};home+=N(v.home)*N(pr[s]);dmg+=N(v.dmg)*N(pr[s]);promo+=N(v.promo)*N(pr[s])}
+  return {total,exo,taxable,ht,tva,home,dmg,promo};
+}
+function tvaYear(y){
+  const ded={};for(const r of allRows()){if(!r.d||!N(r.tva))continue;const m=r.d.slice(0,7);if(m.startsWith(y))ded[m]=(ded[m]||0)+N(r.tva)}
+  const out=[];let credit=0,due=0;
+  for(let i=1;i<=12;i++){
+    const m=y+'-'+String(i).padStart(2,'0');const M=S.months[m];const sl=M?salesOf(m):{tva:0};
+    const d=(ded[m]||0)+N(M?.tvaAdj);const net=sl.tva-d;const after=net-credit;
+    const payable=Math.max(0,after);credit=Math.max(0,-after);const paid=N(M?.tvaPaid);due+=payable-paid;
+    out.push({m,has:!!M,col:sl.tva,ded:ded[m]||0,adj:N(M?.tvaAdj),net,payable,credit,paid,due,ref:M?.tvaRef||'',pd:M?.tvaDate||''});
+  }
+  return out;
+}
+
+/* ---------- saving ---------- */
+const timers={},pending=new Set();
+function saveMonth(m){pending.add(m);
+  if(!S.db||!S.ready.months){toast('Saved data not loaded yet – change not stored');return}
+  clearTimeout(timers[m]);timers[m]=setTimeout(async()=>{
+    try{await S.db.doc('months/'+m).set(JSON.parse(JSON.stringify(S.months[m])));pending.delete(m);setStatus('Saved '+mlabel(m))}
+    catch(e){setStatus('Could not save '+mlabel(m)+': '+(e.message||e))}
+  },500);
+}
+let undoFn=null;
+async function writeLedger(doc,rows,acct,msg,prev){
+  if(!S.db||!S.ready.ledgers){toast('Saved data not loaded yet – nothing stored');return false}
+  try{
+    if(rows.length)await S.db.doc('ledgers/'+doc).set({acct,rows});else await S.db.doc('ledgers/'+doc).delete();
+    S.ledgers[doc]={acct,rows};
+    if(prev!==undefined){undoFn=async()=>{await writeLedger(doc,prev,acct,'Undone')};toast(msg,true)}else toast(msg);
+    render();return true;
+  }catch(e){toast('Could not save: '+(e.message||e));return false}
+}
+function targetDoc(acct,d){
+  const q=Math.floor((+d.slice(5,7)-1)/3)+1;let k=acct+'_'+d.slice(0,4)+'q'+q,i=1;
+  while(S.ledgers[k]&&JSON.stringify(S.ledgers[k]).length>180000)k=acct+'_'+d.slice(0,4)+'q'+q+'x'+(i++);
+  return k;
+}
+
+/* ---------- UI helpers ---------- */
+function setStatus(t){$('#status').textContent=t}
+let tt;function toast(msg,undo){const t=$('#toast');t.hidden=false;t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="undo">Undo</button>':'');clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;undoFn=null},undo?9000:3000)}
+function head(t,p,right=''){return `<div class="head"><div><h2>${t}</h2>${p?`<p>${p}</p>`:''}</div><div class="row">${right}</div></div>`}
+function kpi(v,l,hot){return `<div class="kpi${hot?' hot':''}"><b>${v}</b><span>${l}</span></div>`}
+const yearsAll=()=>{const s=new Set(monthIds().map(m=>m.slice(0,4)));for(const L of Object.values(S.ledgers))for(const r of L.rows||[])if(r.d)s.add(r.d.slice(0,4));s.add(today().slice(0,4));return [...s].sort().reverse()};
+
+function fillMonths(){
+  const sel=$('#gmonth');const ms=monthIds();const cur=today().slice(0,7);
+  const set=new Set(ms);set.add(cur);if(ms.length)set.add(nextMonth(ms[ms.length-1]));
+  const list=[...set].sort().reverse();
+  if(!UI.month)UI.month=ms.length?ms[ms.length-1]:cur;
+  sel.innerHTML=list.map(m=>`<option value="${m}"${m===UI.month?' selected':''}>${mlabel(m)}${S.months[m]?'':' (new)'}</option>`).join('');
+}
+
+/* ---------- views ---------- */
+const V={};
+V.overview=()=>{
+  const m=UI.month,sl=salesOf(m),ty=tvaYear(m.slice(0,4)).find(x=>x.m===m);
+  let cred=0,tran=0;const top=[];
+  for(const [id,a] of Object.entries(S.accounts)){const s=acctSum(id);if(a.type==='transitor')tran+=s.bal;else cred+=s.bal;if(Math.abs(s.bal)>=1)top.push([a.name,s.bal,id])}
+  top.sort((a,b)=>b[1]-a[1]);
+  const y=m.slice(0,4);const ms=monthIds().filter(x=>x.startsWith(y));
+  const mx=Math.max(1,...ms.map(x=>salesOf(x).total));
+  const tmax=Math.max(1,...top.slice(0,8).map(t=>Math.abs(t[1])));
+  return head(`${mlabel(m)} at a glance`,S.months[m]?'Figures for the working month. Change the month at the top right.':'No declaration yet for this month – open Sales declaration to start it.')+
+  `<div class="kpis">${kpi(f0(sl.total),'Total sales (XOF)')}${kpi(f0(sl.tva),'TVA collected 18%')}${kpi(f0(ty.ded+ty.adj),'TVA deductible')}${kpi(f0(ty.payable),'TVA payable',ty.payable>0)}${kpi(f0(cred),'Owed to creditors',cred>0)}${kpi(f0(tran),'Owed to transitors')}${kpi(allRows().filter(r=>isInv(r)&&!r.ir).length,'Invoices missing')}</div>
+  <div class="grid2"><section><h3>Sales ${y}, month by month</h3><p class="note">Blue: sales with TVA · amber: exonerated sales</p><div class="bars">${ms.map(x=>{const s=salesOf(x);return `<div class="bar"><span>${MN[+x.slice(5)-1]}</span><div class="track"><i style="width:${s.taxable/mx*100}%"></i><i style="width:${s.exo/mx*100}%"></i></div><span class="num">${f0(s.total)}</span></div>`}).join('')||'<p class="note">No months yet.</p>'}</div></section>
+  <section><h3>Largest balances owed</h3><div class="bars">${top.slice(0,8).map(t=>`<div class="bar"><span>${esc(t[0])}</span><div class="track"><i style="width:${Math.abs(t[1])/tmax*100}%;${t[1]<0?'background:var(--green)':''}"></i></div><span class="num">${f0(t[1])}</span></div>`).join('')||'<p class="note">Nothing owed.</p>'}</div><p class="note">Negative (green) means an advance paid to the supplier.</p></section></div>
+  <h3>Stock left at end of ${mlabel(m)}</h3>${S.months[m]?`<div class="scroll"><table class="stack"><thead><tr><th>Product</th><th class="num">Opening</th><th class="num">Production</th><th class="num">Sold</th><th class="num">Other out</th><th class="num">Rest</th><th class="num">Counted</th><th class="num">Diff</th></tr></thead><tbody>${P.map(([s,n])=>{const v=stockOf(m,s);return `<tr><td>${n}</td><td class="num">${fq(v.open)}</td><td class="num">${fq(v.prod)}</td><td class="num">${fq(N(v.lome)+N(v.kara))}</td><td class="num">${fq(N(v.home)+N(v.dmg)+N(v.promo)-N(v.exc))}</td><td class="num"><b>${fq(v.rest)||0}</b></td><td class="num">${v.counted?fq(v.phys):''}</td><td class="num">${v.counted&&Math.abs(v.diff)>=.5?`<span class="tag warn">${fq(v.diff)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No stock entered for this month.</p>'}`;
+};
+
+V.sales=()=>{
+  const m=UI.month,M=S.months[m];
+  if(!M){const pm=prevMonth(m);return head(`Sales declaration · ${mlabel(m)}`,'This month has not been started.')+`<div class="box"><p>Start ${mlabel(m)}. ${S.months[pm]?`Opening stock will be carried from the rest of ${mlabel(pm)}.`:'Enter the opening stock in the first row of the stock table.'}</p><button class="pri" data-act="newmonth">Start ${mlabel(m)}</button></div>`}
+  const sl=salesOf(m);const pr=S.settings.prices||{};const hasPrev=!!S.months[prevMonth(m)];
+  const cell=(path,val,dec)=>`<input class="cell" inputmode="decimal" data-m="${path}" value="${esc(val===undefined||val===''?'':val)}" aria-label="${esc(path)}">`;
+  const exo=M.exo||[];
+  return head(`Sales declaration · ${mlabel(m)}`,'Enter the month’s total sales and the exonerated sales; TVA is worked out at '+esc(S.settings.tvaRate)+'%. Stock rest updates as you type and carries into next month.')+
+  `<div class="kpis" style="--ac:var(--red)">${kpi(f0(sl.total),'Total sales')}${kpi(f0(sl.exo),'Exonerated (no TVA)')}${kpi(f0(sl.taxable),'Sales with TVA (TTC)')}${kpi(f0(sl.ht),'Without TVA (HT)')}${kpi(f0(sl.tva),'TVA on sales',1)}</div>
+  <div class="grid2"><div class="fg"><label class="w2">Total sales of the month, all clients (XOF)<input inputmode="decimal" data-m="total" value="${esc(M.total??'')}"></label><label>Note<input data-m="note" value="${esc(M.note||'')}"></label></div>
+  <div class="box"><div class="note">Internal use valued at unit price</div><div class="row" style="justify-content:space-between;margin-top:6px"><span>Home / administration</span><b class="num">${f0(sl.home)}</b></div><div class="row" style="justify-content:space-between"><span>Damage</span><b class="num">${f0(sl.dmg)}</b></div><div class="row" style="justify-content:space-between"><span>Promotion</span><b class="num">${f0(sl.promo)}</b></div></div></div>
+  <h3>Stock situation</h3><p class="note">${hasPrev?'Opening comes from last month’s rest.':'First month: type the opening stock.'} Counted columns are the physical count at each place.</p>
+  <div class="scroll"><table><thead><tr><th>Product</th>${MOVE.map(([k,l])=>`<th class="num">${l}</th>`).join('')}</tr></thead><tbody>${P.map(([s,n])=>{const v=stockOf(m,s);return `<tr><td style="white-space:nowrap">${n}</td>${MOVE.map(([k])=>{if(k==='open'&&!hasPrev)return `<td>${cell('stock.'+s+'.open',M.stock?.[s]?.open)}</td>`;if(['open','rest','phys','diff'].includes(k)){const val=v[k];return `<td class="num ${k==='diff'&&v.counted&&Math.abs(val)>=.5?'pos':''}"><b>${k==='diff'||k==='phys'?(v.counted?fq(val)||0:''):fq(val)||0}</b></td>`}return `<td>${cell('stock.'+s+'.'+k,M.stock?.[s]?.[k])}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>
+  <h3>Exonerated sales (sans TVA)</h3><p class="note">One line per delivery to an exonerated client. The total is taken out of TVA sales.</p>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Client</th>${P.map(p=>`<th class="num">${p[1]}</th>`).join('')}<th class="num">Amount</th><th></th></tr></thead><tbody>${exo.map((l,i)=>`<tr><td><input type="date" data-m="exo.${i}.d" value="${esc(l.d||'')}" style="min-width:140px"></td><td><input data-m="exo.${i}.client" value="${esc(l.client||'')}" style="min-width:170px" list="clients"></td>${P.map(([s])=>`<td>${cell('exo.'+i+'.'+s,l[s])}</td>`).join('')}<td>${cell('exo.'+i+'.amt',l.amt)}</td><td><button class="ghost" data-act="delexo" data-i="${i}" aria-label="Remove line">✕</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td>${P.map(([s])=>`<td class="num">${fq(exo.reduce((a,l)=>a+N(l[s]),0))}</td>`).join('')}<td class="num">${f0(sl.exo)}</td><td></td></tr></tfoot></table></div>
+  <datalist id="clients">${[...new Set(Object.values(S.months).flatMap(x=>(x.exo||[]).map(l=>l.client)))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="row" style="margin-top:12px"><button class="pri" data-act="addexo">Add exonerated sale</button></div>
+  <h3>Unit prices for valuation</h3><div class="fg">${P.map(([s,n])=>`<label>${n}<input inputmode="decimal" data-price="${s}" value="${esc(pr[s]??'')}"></label>`).join('')}</div>`;
+};
+
+V.stock=()=>{
+  const y=UI.month.slice(0,4);const ms=monthIds().filter(m=>m.startsWith(y));
+  const sec=(t,fn,tot=true)=>`<h3>${t}</h3><div class="scroll"><table><thead><tr><th>Month</th>${P.map(p=>`<th class="num">${p[1]}</th>`).join('')}</tr></thead><tbody>${ms.map(m=>`<tr><td>${MN[+m.slice(5)-1]}</td>${P.map(([s])=>`<td class="num">${fq(fn(stockOf(m,s)))}</td>`).join('')}</tr>`).join('')}</tbody>${tot?`<tfoot><tr><td>Year</td>${P.map(([s])=>`<td class="num">${fq(ms.reduce((a,m)=>a+fn(stockOf(m,s)),0))}</td>`).join('')}</tr></tfoot>`:''}</table></div>`;
+  const tot=ms.map(salesOf);
+  return head(`Stock & sales index ${y}`,'The yearly summary that the INDEX sheet used to give: sales and TVA per month, then production, sales, other outgoings and rest per product.')+
+  `<h3>Sales and TVA</h3><div class="scroll"><table class="stack"><thead><tr><th>Month</th><th class="num">Total sales</th><th class="num">With TVA (TTC)</th><th class="num">Without TVA (HT)</th><th class="num">TVA 18%</th><th class="num">Exonerated</th></tr></thead><tbody>${ms.map((m,i)=>`<tr><td>${MN[+m.slice(5)-1]}</td><td class="num">${f0(tot[i].total)}</td><td class="num">${f0(tot[i].taxable)}</td><td class="num">${f0(tot[i].ht)}</td><td class="num">${f0(tot[i].tva)}</td><td class="num">${f0(tot[i].exo)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Year</td>${['total','taxable','ht','tva','exo'].map(k=>`<td class="num">${f0(tot.reduce((a,t)=>a+t[k],0))}</td>`).join('')}</tr></tfoot></table></div>`+
+  sec('Production',v=>N(v.prod))+sec('Sales (Lomé + Kara)',v=>N(v.lome)+N(v.kara))+sec('Home use, damage and excess',v=>N(v.home)+N(v.dmg)-N(v.exc))+sec('Promotion',v=>N(v.promo))+sec('Rest stock at month end',v=>v.rest,false);
+};
+
+function accountIndex(type){
+  const q=(UI.cq||'').toLowerCase();
+  const list=Object.entries(S.accounts).filter(([,a])=>(a.type||'creditor')===type&&(!q||a.name.toLowerCase().includes(q))).map(([id,a])=>({id,...a,...acctSum(id)}));
+  const cats=[...new Set(list.map(a=>a.cat||'Other'))];
+  const total=list.reduce((s,a)=>s+a.bal,0);
+  return `<div class="kpis">${kpi(f0(total),'Total balance owed',total>0)}${kpi(f0(list.reduce((s,a)=>s+Math.max(0,a.bal),0)),'Owed (positive balances)')}${kpi(f0(list.reduce((s,a)=>s+Math.min(0,a.bal),0)),'Advances paid')}${kpi(list.length,'Accounts')}</div>
+  <div class="row" style="margin-bottom:8px"><input type="search" id="cq" placeholder="Search accounts" value="${esc(UI.cq)}" style="max-width:320px"><button class="pri" data-act="newacct" data-type="${type}">New ${type==='transitor'?'transitor':'creditor'} account</button></div>`+
+  (list.length?cats.map(c=>{const ls=list.filter(a=>(a.cat||'Other')===c).sort((a,b)=>(a.order||999)-(b.order||999)||a.name.localeCompare(b.name));return `<h3>${esc(c)}</h3><table class="stack"><thead><tr><th>Account</th><th class="num">Invoiced</th><th class="num">Paid</th><th class="num">Balance</th><th>Last entry</th><th>Pending goods</th><th>Invoices missing</th></tr></thead><tbody>${ls.map(a=>`<tr class="click" data-open="${esc(a.id)}"><td><b>${esc(a.name)}</b></td><td class="num">${f0(a.deb)}</td><td class="num">${f0(a.pay)}</td><td class="num ${a.bal>=1?'pos':a.bal<=-1?'neg':''}"><b>${f0(a.bal)}</b></td><td>${esc(a.last)}</td><td>${a.pend?`<span class="tag warn">${fq(a.pend)} to deliver</span>`:''}</td><td>${a.miss?`<span class="tag warn">${a.miss} · ${f0(a.missAmt)}</span>`:'<span class="tag">all received</span>'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Subtotal</td><td class="num">${f0(ls.reduce((s,a)=>s+a.deb,0))}</td><td class="num">${f0(ls.reduce((s,a)=>s+a.pay,0))}</td><td class="num">${f0(ls.reduce((s,a)=>s+a.bal,0))}</td><td></td><td></td><td>${ls.reduce((s,a)=>s+a.miss,0)||''}</td></tr></tfoot></table>`}).join(''):`<p class="empty">${type==='transitor'?'No transitor accounts yet. Add one for each clearing agent (transitaire) you use for imports – their invoices carry customs duty and import TVA, which flows into the TVA account.':'No accounts match.'}</p>`);
+}
+function ledgerView(id){
+  const a=S.accounts[id];if(!a)return '<p class="empty">Account not found.</p>';
+  const rows=acctRows(id);const s=acctSum(id);const tr=a.type==='transitor';
+  const ys=[...new Set(rows.map(r=>(r.d||'').slice(0,4)))].sort().reverse();
+  if(UI.ly===''||(UI.ly!=='all'&&!ys.includes(UI.ly)))UI.ly=ys[0]||'all';
+  const yr=rows.filter(r=>UI.ly==='all'||(r.d||'').startsWith(UI.ly));
+  const shown=UI.li==='missing'?yr.filter(r=>isInv(r)&&!r.ir):UI.li==='received'?yr.filter(r=>isInv(r)&&r.ir):yr;
+  const open=yr.length?yr[0]._bal-N(yr[0].debit)+N(yr[0].pay):0;
+  return `<p><button class="ghost" data-act="back">← All ${tr?'transitors':'creditors'}</button></p>`+head(esc(a.name),`${esc(a.cat||'')} · ${tr?'transitor':'creditor'} account${a.cur&&a.cur!=='XOF'?' · amounts in '+esc(a.cur):''}`,`<button class="ghost" data-act="editacct">Edit account</button><button class="pri" data-act="add" data-kind="inv">Add invoice</button><button class="pri" data-act="add" data-kind="pay">Add payment</button>`)+
+  `<div class="kpis">${kpi(f0(s.deb),'Total invoiced')}${kpi(f0(s.pay),'Total paid')}${kpi(f0(s.bal),s.bal<0?'Advance with supplier':'Balance owed',s.bal>=1)}${kpi(fq(s.pend)||'0','Goods still to deliver')}${kpi(s.miss?s.miss+' · '+f0(s.missAmt):'0','Invoices missing',s.miss>0)}</div>
+  <div class="row" style="margin-bottom:8px"><label class="note" for="ly">Year</label><select id="ly" style="width:auto">${ys.map(y=>`<option${y===UI.ly?' selected':''}>${y}</option>`).join('')}<option value="all"${UI.ly==='all'?' selected':''}>All years</option></select><label class="note" for="li">Invoices</label><select id="li" style="width:auto"><option value="">All lines</option><option value="missing"${UI.li==='missing'?' selected':''}>Missing only</option><option value="received"${UI.li==='received'?' selected':''}>Received only</option></select><span class="note">Tick the box when you have the invoice. Click elsewhere on a line to edit it.</span></div>
+  <div class="scroll"><table><thead><tr><th title="Invoice received">Inv.</th><th>Date</th><th>${tr?'BL / dossier':'Invoice'}</th><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th class="num">HT</th><th class="num">TVA</th><th class="num">${tr?'Customs/other':'Other'}</th><th class="num">Debit</th><th class="num">Payment</th><th class="num">Balance</th><th class="num">Pending</th></tr></thead><tbody>
+  ${UI.ly!=='all'&&!UI.li&&Math.abs(open)>=1?`<tr><td></td><td></td><td></td><td class="note">Brought forward</td><td colspan="7"></td><td class="num"><b>${f0(open)}</b></td><td></td></tr>`:''}
+  ${shown.map(r=>`<tr class="click" data-row="${esc(r._doc)}|${esc(r.id)}"><td>${irBox(r._doc,r)}</td><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r.inv||'')}</td><td style="min-width:240px">${esc(r.desc||'')}${r.mode?` <span class="tag">${esc(r.mode)}</span>`:''}${r.adj?' <span class="tag warn">review</span>':''}</td><td class="num">${fq(r.qty)} ${esc(r.unit||'')}</td><td class="num">${fq(r.price)}</td><td class="num">${fm(r.ht)}</td><td class="num">${fm(r.tva)}</td><td class="num">${fm(r.oth)}</td><td class="num">${fm(r.debit)}</td><td class="num">${fm(r.pay)}</td><td class="num"><b>${f0(r._bal)}</b></td><td class="num">${r.dlv!==undefined&&N(r.qty)-N(r.dlv)>0?`<span class="tag warn">${fq(N(r.qty)-N(r.dlv))}</span>`:''}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="6">${UI.ly==='all'?'All years':UI.ly}${UI.li?' · '+UI.li:''}</td><td class="num">${f0(shown.reduce((x,r)=>x+N(r.ht),0))}</td><td class="num">${f0(shown.reduce((x,r)=>x+N(r.tva),0))}</td><td class="num">${f0(shown.reduce((x,r)=>x+N(r.oth),0))}</td><td class="num">${f0(shown.reduce((x,r)=>x+N(r.debit),0))}</td><td class="num">${f0(shown.reduce((x,r)=>x+N(r.pay),0))}</td><td class="num">${f0(shown.length?shown[shown.length-1]._bal:0)}</td><td></td></tr></tfoot></table></div>`;
+}
+V.creditors=()=>UI.acct&&S.accounts[UI.acct]?.type!=='transitor'?ledgerView(UI.acct):head('Creditors','Every supplier account with what was invoiced, what was paid and what is still owed. Open an account to see its ledger and add invoices or payments.')+accountIndex('creditor');
+V.transitors=()=>UI.acct&&S.accounts[UI.acct]?.type==='transitor'?ledgerView(UI.acct):head('Transitor accounts','Clearing agents (transitaires) for imported goods: their invoices with customs duty, import TVA and fees, and the payments made to them.')+accountIndex('transitor');
+
+V.purchases=()=>{
+  const f=UI.pf;if(!f.y)f.y=UI.month.slice(0,4);
+  const q=f.q.toLowerCase();
+  const rows=allRows().filter(r=>(N(r.debit)||N(r.ht)||N(r.qty))&&!r.adj&&(f.y==='all'||(r.d||'').startsWith(f.y))&&(!f.m||(r.d||'').slice(5,7)===f.m)&&(!f.cat||r._cat===f.cat)&&(!f.acct||r._a===f.acct)&&(!f.pend||(r.dlv!==undefined&&N(r.qty)-N(r.dlv)>0))&&(!f.inv||(f.inv==='missing'?isInv(r)&&!r.ir:isInv(r)&&r.ir))&&(!q||(r.desc+' '+r.inv+' '+r._an).toLowerCase().includes(q))).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  const T=k=>rows.reduce((s,r)=>s+N(r[k]),0);
+  const cats=[...new Set(Object.values(S.accounts).map(a=>a.cat))].sort();
+  return head('Purchases register','All purchase invoices from creditor and transitor accounts, with HT, TVA and total. Filter by period, category or supplier.')+
+  `<div class="fg" style="margin-bottom:14px"><label>Year<select data-pf="y"><option value="all">All</option>${yearsAll().map(y=>`<option${y===f.y?' selected':''}>${y}</option>`).join('')}</select></label><label>Month<select data-pf="m"><option value="">All months</option>${MN.map((n,i)=>{const v=String(i+1).padStart(2,'0');return `<option value="${v}"${v===f.m?' selected':''}>${n}</option>`}).join('')}</select></label><label>Category<select data-pf="cat"><option value="">All</option>${cats.map(c=>`<option${c===f.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></label><label>Supplier<select data-pf="acct"><option value="">All</option>${Object.entries(S.accounts).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,a])=>`<option value="${esc(id)}"${id===f.acct?' selected':''}>${esc(a.name)}</option>`).join('')}</select></label><label>Search<input type="search" data-pf="q" value="${esc(f.q)}" placeholder="Product, invoice…"></label> <label>Invoice<select data-pf="inv"><option value="">All</option><option value="missing"${f.inv==='missing'?' selected':''}>Missing</option><option value="received"${f.inv==='received'?' selected':''}>Received</option></select></label><label style="align-content:end"><span><input type="checkbox" data-pf="pend" ${f.pend?'checked':''} style="width:auto;min-height:0"> Pending delivery only</span></label></div>
+  <div class="kpis">${kpi(rows.length,'Lines')}${kpi(f0(T('ht')),'HT')}${kpi(f0(T('tva')),'TVA (deductible)')}${kpi(f0(T('oth')),'Other / freight / customs')}${kpi(f0(T('debit')),'Total invoiced')}${kpi(rows.filter(r=>isInv(r)&&!r.ir).length,'Invoices missing',rows.some(r=>isInv(r)&&!r.ir))}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Invoice received</th><th>Date</th><th>Supplier</th><th>Invoice</th><th>Description</th><th class="num">Qty</th><th class="num">HT</th><th class="num">TVA</th><th class="num">Total</th><th>Delivery</th></tr></thead><tbody>${rows.slice(0,400).map(r=>`<tr class="click" data-open="${esc(r._a)}"><td>${irBox(r._doc,r)}</td><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r._an)}</td><td>${esc(r.inv||'')}</td><td>${esc(r.desc||'')}</td><td class="num">${fq(r.qty)} ${esc(r.unit||'')}</td><td class="num">${fm(r.ht)}</td><td class="num">${fm(r.tva)}</td><td class="num">${fm(r.debit)}</td><td>${r.dlv!==undefined&&N(r.qty)-N(r.dlv)>0?`<span class="tag warn">${fq(N(r.qty)-N(r.dlv))} pending</span>`:r.dlv!==undefined?'<span class="tag">delivered</span>':''}</td></tr>`).join('')}</tbody></table></div>${rows.length>400?`<p class="note">Showing the latest 400 of ${rows.length} lines; totals cover all of them. Narrow the filters to see the rest.</p>`:''}`;
+};
+
+V.pending=()=>{
+  const rows=allRows().filter(r=>isInv(r)&&!r.ir).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+  const by={};for(const r of rows)(by[r._a]??=[]).push(r);
+  const amt=rows.reduce((s,r)=>s+N(r.debit),0);
+  const ids=Object.keys(by).sort((a,b)=>S.accounts[a].name.localeCompare(S.accounts[b].name));
+  return head('Invoices pending','Every invoice line from creditors and transitors whose original invoice you do not have yet. Tick it when the invoice arrives and it leaves this list.')+
+  `<div class="kpis" style="--ac:var(--red)">${kpi(rows.length,'Invoices missing',rows.length>0)}${kpi(f0(amt),'Amount without invoice')}${kpi(ids.length,'Suppliers concerned')}${kpi(rows[0]?.d||'–','Oldest missing')}</div>
+  <div class="box" style="margin-bottom:10px"><b>Clear old lines in one go</b><p class="note" style="margin:4px 0 10px">Your imported history starts with every invoice unticked. If you already hold all invoices up to a date, mark them received together.</p><div class="row"><input type="date" id="bd" value="${esc(UI.bd)}" style="width:auto"><button class="pri" data-act="bulkir">Mark all invoices up to this date as received</button></div></div>`+
+  (ids.length?ids.map(id=>{const rs=by[id];const a=S.accounts[id];return `<h3>${esc(a.name)} <span class="tag">${a.type==='transitor'?'transitor':'creditor'}</span> <span class="tag warn">${rs.length} · ${f0(rs.reduce((s,r)=>s+N(r.debit),0))}</span></h3><div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>Date</th><th>Invoice</th><th>Description</th><th class="num">Amount</th></tr></thead><tbody>${rs.slice(0,200).map(r=>`<tr><td>${irBox(r._doc,r)}</td><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r.inv||'')}</td><td>${esc(r.desc||'')}</td><td class="num">${f0(r.debit)}</td></tr>`).join('')}</tbody></table></div>${rs.length>200?`<p class="note">Showing the oldest 200 of ${rs.length}.</p>`:''}<div class="row" style="margin-top:8px"><button class="ghost" data-act="open" data-id="${esc(id)}">Open account</button><button class="ghost" data-act="tickacct" data-id="${esc(id)}">Mark all ${rs.length} received</button></div>`}).join(''):'<p class="empty">No invoices missing. Everything is ticked as received.</p>');
+};
+
+V.tva=()=>{
+  const y=UI.month.slice(0,4);const T=tvaYear(y);const last=[...T].reverse().find(t=>t.has)||T[0];
+  return head(`TVA account ${y}`,'TVA collected on sales less TVA paid on purchases (supplier invoices and import TVA from transitors). A credit carries into the next month. Record each payment to the tax office.')+
+  `<div class="kpis" style="--ac:var(--ink)">${kpi(f0(T.reduce((s,t)=>s+t.col,0)),'Collected in '+y)}${kpi(f0(T.reduce((s,t)=>s+t.ded+t.adj,0)),'Deductible in '+y)}${kpi(f0(T.reduce((s,t)=>s+t.paid,0)),'Paid to tax office')}${kpi(f0(last.due),'Still to pay',last.due>=1)}${kpi(f0(last.credit),'TVA credit carried')}</div>
+  <div class="scroll"><table><thead><tr><th>Month</th><th class="num">Collected</th><th class="num">Deductible (ledgers)</th><th class="num">Adjustment</th><th class="num">Net</th><th class="num">Payable</th><th class="num">Credit c/f</th><th class="num">Paid</th><th>Paid on</th><th>Reference</th><th class="num">Still due</th></tr></thead><tbody>${T.map(t=>t.has?`<tr><td>${MN[+t.m.slice(5)-1]}</td><td class="num">${f0(t.col)}</td><td class="num">${f0(t.ded)}</td><td><input class="cell" inputmode="decimal" data-tva="${t.m}.tvaAdj" value="${esc(S.months[t.m].tvaAdj||'')}" style="min-width:110px"></td><td class="num">${f0(t.net)}</td><td class="num"><b>${f0(t.payable)}</b></td><td class="num">${f0(t.credit)}</td><td><input class="cell" inputmode="decimal" data-tva="${t.m}.tvaPaid" value="${esc(S.months[t.m].tvaPaid||'')}" style="min-width:120px"></td><td><input type="date" data-tva="${t.m}.tvaDate" value="${esc(t.pd)}" style="min-width:140px"></td><td><input data-tva="${t.m}.tvaRef" value="${esc(t.ref)}" style="min-width:140px"></td><td class="num ${t.due>=1?'pos':''}"><b>${f0(t.due)}</b></td></tr>`:`<tr><td>${MN[+t.m.slice(5)-1]}</td><td colspan="10" class="note">Not declared yet</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Adjustment: TVA deductible not recorded in any ledger (for example a purchase paid in cash without a supplier account). Use a negative figure to remove TVA you cannot deduct.</p>`;
+};
+
+V.export=()=>head('Export, backup & settings','Download everything as one Excel workbook, keep a backup file, or restore one into Supabase.')+
+  `<div class="box"><p>The workbook has one sheet per account plus summary sheets, like your current files.</p><button class="pri" data-act="xlsx" id="xbtn">Download Excel workbook</button> <span class="note" id="xmsg"></span></div>
+  <h3>Backup &amp; restore</h3><div class="box"><p>A backup file holds every record of the portal. Restoring writes the file's records into Supabase (records with the same id are replaced; others are left as they are).</p><div class="row"><button class="ghost" data-act="backup">Download backup (.json)</button><label class="ghost" style="border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer">Restore from backup…<input type="file" id="ifile" accept=".json,application/json" hidden></label></div><p class="note" id="imsg"></p><div id="iconfirm"></div></div>
+  <h3>Settings</h3><div class="fg"><label>Company name<input data-set="company" value="${esc(S.settings.company||'')}"></label><label>TVA rate on sales (%)<input inputmode="decimal" data-set="tvaRate" value="${esc(S.settings.tvaRate??18)}"></label></div>
+  <p class="note">Stored in Supabase: ${Object.keys(S.accounts).length} accounts and ${monthIds().length} monthly declarations. Lines tagged “review” are adjustments added where the Excel running balance and the line totals did not agree.</p>`;
+
+/* ---------- render ---------- */
+function render(){
+  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+UI.view);
+  const col={overview:'var(--blue)',sales:'var(--red)',stock:'var(--amber)',creditors:'var(--blue)',purchases:'var(--blue)',pending:'var(--red)',transitors:'var(--green)',tva:'var(--ink)',export:'var(--ink)'}[UI.view];
+  main.style.setProperty('--ac',col);
+  const fe=document.activeElement,fid=fe&&main.contains(fe)?(fe.id||fe.dataset.m||fe.dataset.pf||fe.dataset.tva):null,sel=fe?.selectionStart;
+  main.innerHTML=(V[UI.view]||V.overview)();
+  if(fid){const e=main.querySelector(`#${CSS.escape(fid)},[data-m="${CSS.escape(fid)}"],[data-pf="${CSS.escape(fid)}"],[data-tva="${CSS.escape(fid)}"]`);if(e){e.focus();try{if(sel!=null)e.setSelectionRange(sel,sel)}catch{}}}
+}
+function route(){const h=location.hash.slice(1);UI.view=V[h]?h:'overview';if(!['creditors','transitors'].includes(UI.view))UI.acct='';render();scrollTo(0,0)}
+addEventListener('hashchange',()=>{UI.acct='';route()});
+
+/* ---------- events ---------- */
+function setPath(obj,path,val){const ks=path.split('.');let o=obj;for(let i=0;i<ks.length-1;i++){o=o[ks[i]]??=(/^\d+$/.test(ks[i+1])?[]:{})}o[ks.at(-1)]=val}
+main.addEventListener('input',e=>{
+  const t=e.target;if(t.dataset.ir)return;
+  if(t.dataset.m){const M=S.months[UI.month];if(!M)return;const p=t.dataset.m;const isNum=t.classList.contains('cell')||p==='total';setPath(M,p,isNum?(t.value===''?'':N(t.value)):t.value);saveMonth(UI.month);rerenderSoon()}
+  else if(t.dataset.tva){const [m,k]=t.dataset.tva.split('.');S.months[m][k]=t.type==='date'||k==='tvaRef'?t.value:(t.value===''?'':N(t.value));saveMonth(m);rerenderSoon()}
+  else if(t.dataset.pf){UI.pf[t.dataset.pf]=t.type==='checkbox'?t.checked:t.value;rerenderSoon(t.type==='search'?250:0)}
+  else if(t.id==='cq'){UI.cq=t.value;rerenderSoon(200)}
+  else if(t.id==='ly'){UI.ly=t.value;render()}
+  else if(t.id==='li'){UI.li=t.value;render()}
+  else if(t.id==='bd'){UI.bd=t.value}
+  else if(t.dataset.price){(S.settings.prices??={})[t.dataset.price]=N(t.value);saveSettings();rerenderSoon()}
+  else if(t.dataset.set){S.settings[t.dataset.set]=t.dataset.set==='tvaRate'?N(t.value):t.value;saveSettings();rerenderSoon()}
+});
+let rr;function rerenderSoon(ms=350){clearTimeout(rr);rr=setTimeout(render,ms)}
+let st;function saveSettings(){clearTimeout(st);st=setTimeout(async()=>{if(!S.db||!S.ready.settings)return;try{await S.db.doc('settings/main').set(JSON.parse(JSON.stringify(S.settings)));setStatus('Settings saved')}catch(e){setStatus('Could not save settings')}},600)}
+main.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='ifile'&&t.files[0]){const msg=$('#imsg');try{const j=JSON.parse(await t.files[0].text());const docs=(j.docs||[]).filter(d=>d&&['accounts','ledgers','months','settings'].includes(d.col)&&typeof d.id==='string'&&d.data&&typeof d.data==='object');if(!docs.length)throw new Error('no portal records in this file');pendingImport=docs;const c={};docs.forEach(d=>c[d.col]=(c[d.col]||0)+1);msg.textContent=`File “${t.files[0].name}”: ${docs.length} records (${Object.entries(c).map(([k,v])=>v+' '+k).join(', ')}).`;$('#iconfirm').innerHTML='<button class="pri" data-act="doimport">Import these records into Supabase</button>'}catch(err){msg.textContent='Cannot read this file: '+err.message;pendingImport=null}t.value='';return}
+  if(!t.dataset.ir)return;
+  const [doc,id]=t.dataset.ir.split('|');const L=S.ledgers[doc];if(!L)return;
+  const prev=L.rows;const rows=prev.map(x=>x.id===id?(t.checked?{...x,ir:1}:(({ir,...y})=>y)(x)):x);
+  writeLedger(doc,rows,L.acct,t.checked?'Invoice marked received':'Invoice marked missing',prev);
+});
+async function bulkTick(pred,label){
+  if(!S.db||!S.ready.ledgers){toast('Saved data not loaded yet');return}
+  const changes=[];
+  for(const [doc,L] of Object.entries(S.ledgers)){if(!(L.rows||[]).some(r=>isInv(r)&&!r.ir&&pred(r,L)))continue;changes.push([doc,L.acct,L.rows,L.rows.map(r=>isInv(r)&&!r.ir&&pred(r,L)?{...r,ir:1}:r)])}
+  if(!changes.length){toast('Nothing to mark');return}
+  const n=changes.reduce((s,c)=>s+c[3].filter((r,i)=>r!==c[2][i]).length,0);
+  let done=0;
+  try{for(const [doc,acct,,rows] of changes){setStatus(`Marking invoices received… ${++done}/${changes.length}`);await S.db.doc('ledgers/'+doc).set({acct,rows});S.ledgers[doc]={acct,rows}}
+    undoFn=async()=>{for(const [doc,acct,prev] of changes){await S.db.doc('ledgers/'+doc).set({acct,rows:prev});S.ledgers[doc]={acct,rows:prev}}setStatus('Undone');render()};
+    setStatus('All data loaded · changes save automatically');toast(n+' '+label,true)}
+  catch(e){toast('Stopped after '+done+' of '+changes.length+': '+(e.message||e))}
+  render();
+}
+main.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-open],[data-row]');if(!b||e.target.closest('input,select,label'))return;
+  if(b.dataset.open){const a=S.accounts[b.dataset.open];UI.acct=b.dataset.open;UI.ly='';UI.li='';const v=a?.type==='transitor'?'transitors':'creditors';if(UI.view!==v){history.replaceState(null,'','#'+v);UI.view=v}render();scrollTo(0,0);return}
+  if(e.target.closest('.irb'))return;
+  if(b.dataset.row){const [doc,id]=b.dataset.row.split('|');entryForm(UI.acct,null,doc,id);return}
+  const act=b.dataset.act;
+  if(act==='back'){UI.acct='';UI.li='';render()}
+  else if(act==='add')entryForm(UI.acct,b.dataset.kind);
+  else if(act==='newacct')acctForm(null,b.dataset.type);
+  else if(act==='editacct')acctForm(UI.acct);
+  else if(act==='newmonth'){const m=UI.month;const pm=prevMonth(m);const stock={};S.months[m]={total:'',exo:[],stock,tvaPaid:0};if(!S.months[pm])for(const [s] of P)stock[s]={open:0};saveMonth(m);fillMonths();render()}
+  else if(act==='addexo'){const M=S.months[UI.month];(M.exo??=[]).push({id:rid(),d:today().slice(0,7)===UI.month?today():UI.month+'-01',client:'',amt:0});saveMonth(UI.month);render()}
+  else if(act==='delexo'){const M=S.months[UI.month];const prev=JSON.parse(JSON.stringify(M.exo));M.exo.splice(+b.dataset.i,1);saveMonth(UI.month);undoFn=()=>{M.exo=prev;saveMonth(UI.month);render()};toast('Line removed',true);render()}
+  else if(act==='xlsx')exportXlsx();
+  else if(act==='backup')backupJson();
+  else if(act==='doimport')runImport();
+  else if(act==='open'){UI.acct=b.dataset.id;UI.ly='';UI.li='missing';const v=S.accounts[UI.acct]?.type==='transitor'?'transitors':'creditors';history.replaceState(null,'','#'+v);UI.view=v;render();scrollTo(0,0)}
+  else if(act==='tickacct'){const id=b.dataset.id;bulkTick((r,L)=>L.acct===id,'invoices marked received')}
+  else if(act==='bulkir'){const d=UI.bd;if(!d){toast('Pick a date first');return}bulkTick(r=>(r.d||'')<=d,'invoices up to '+d+' marked received')}
+});
+$('#gmonth').addEventListener('change',e=>{UI.month=e.target.value;UI.mPicked=1;UI.pf.y='';render()});
+$('#toast').addEventListener('click',async e=>{if(e.target.id==='undo'&&undoFn){const f=undoFn;undoFn=null;$('#toast').hidden=true;await f();render()}});
+
+/* ---------- entry dialog ---------- */
+const dlg=$('#dlg'),df=$('#dform');
+function entryForm(acct,kind,doc,id){
+  const a=S.accounts[acct];if(!a)return;const tr=a.type==='transitor';
+  let r={d:today()};
+  if(doc){r=(S.ledgers[doc]?.rows||[]).find(x=>x.id===id);if(!r)return;kind=N(r.pay)&&!N(r.debit)?'pay':'inv'}
+  const v=k=>esc(r[k]??'');
+  df.innerHTML=`<h2 style="font-size:26px;margin-bottom:6px">${doc?'Edit line':kind==='pay'?'Add payment':'Add invoice'} · ${esc(a.name)}</h2>
+  <div class="seg" role="group"><button type="button" data-k="inv" aria-pressed="${kind!=='pay'}">Invoice / credit note</button><button type="button" data-k="pay" aria-pressed="${kind==='pay'}">Payment</button></div>
+  <input type="hidden" name="kind" value="${kind==='pay'?'pay':'inv'}">
+  <div class="fg">
+   <label>Date<input type="date" name="d" value="${v('d')}" required></label>
+   <label>${kind==='pay'?'Reference / cheque no':tr?'BL / dossier no':'Invoice no'}<input name="inv" value="${v('inv')}"></label>
+   <label class="w2">Description<input name="desc" value="${v('desc')}" placeholder="${kind==='pay'?'e.g. Coris bank cheque':'Product or service'}"></label>
+   ${kind==='pay'?`
+   <label>Amount paid<input name="pay" inputmode="decimal" value="${v('pay')}" required></label>
+   <label>Paid by<select name="mode"><option></option>${MODES.map(m=>`<option${m===r.mode?' selected':''}>${m}</option>`).join('')}</select></label>`:`
+   <label>Item category<input name="cat" value="${v('cat')}" list="icats"></label>
+   <label>Quantity<input name="qty" inputmode="decimal" value="${v('qty')}"></label>
+   <label>Unit<input name="unit" value="${v('unit')}" placeholder="CTN, PCS, KG…"></label>
+   <label>Unit price<input name="price" inputmode="decimal" value="${v('price')}"></label>
+   <label>${tr?'Fees HT':'Amount HT'}<input name="ht" inputmode="decimal" value="${v('ht')}"></label>
+   <label>TVA %<select name="rate">${[0,18,19].map(x=>`<option${N(r.ht)&&Math.abs(N(r.tva)/N(r.ht)*100-x)<.6?' selected':''}>${x}</option>`).join('')}</select></label>
+   <label>${tr?'Import TVA':'TVA amount'}<input name="tva" inputmode="decimal" value="${v('tva')}"></label>
+   <label>${tr?'Customs duty / other':'Transport / freight / other'}<input name="oth" inputmode="decimal" value="${v('oth')}"></label>
+   <label>Discount<input name="disc" inputmode="decimal" value="${v('disc')}"></label>
+   <label>Total debit<input name="debit" inputmode="decimal" value="${v('debit')}"></label>
+   <label>Delivered qty<input name="dlv" inputmode="decimal" value="${v('dlv')}" placeholder="leave empty if not tracked"></label>
+   <label>Godown<input name="gd" value="${v('gd')}" placeholder="Factory, Lomé…"></label>
+   <label>Paid now (optional)<input name="pay" inputmode="decimal" value="${v('pay')}"></label>`}
+   <label class="w2">Note<input name="note" value="${v('note')}"></label>
+   ${kind==='pay'?'':`<label class="w2" style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px"><input type="checkbox" name="ir" ${r.ir?'checked':''} style="width:22px;min-height:22px"> Invoice received (I have the original invoice)</label>`}
+  </div>
+  <datalist id="icats">${['RAW MATIRIAL','SPARE PARTS','CHEMICALS','FIXED ASSET','MAINTENANCE','CUSTOMS','TRANSPORT'].map(c=>`<option value="${c}">`).join('')}</datalist>
+  <p class="note" id="fhint">${kind==='pay'?'':'HT = quantity × price, TVA = HT × rate and total = HT + TVA + other − discount are filled for you; you can overwrite any of them.'}</p>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><div>${doc?'<button type="button" class="ghost" id="fdel" style="color:var(--red)">Delete line</button>':''}</div><div class="row"><button type="button" class="ghost" id="fcancel">Cancel</button><button class="pri" id="fsave">Save</button></div></div>`;
+  df.dataset.acct=acct;df.dataset.doc=doc||'';df.dataset.id=id||'';
+  df.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>{if(!doc||bt.dataset.k!==kind){entryForm(acct,bt.dataset.k);if(doc){df.dataset.doc=doc;df.dataset.id=id}}});
+  $('#fcancel').onclick=()=>dlg.close();
+  if(doc)$('#fdel').onclick=async()=>{const prev=S.ledgers[doc].rows;dlg.close();await writeLedger(doc,prev.filter(x=>x.id!==id),acct,'Line deleted',prev)};
+  if(!dlg.open)dlg.showModal();
+}
+df.addEventListener('input',e=>{
+  const g=n=>df.elements[n];if(!g('ht'))return;const nm=e.target.name;
+  if(['qty','price'].includes(nm)&&g('qty').value&&g('price').value)g('ht').value=Math.round(N(g('qty').value)*N(g('price').value)*100)/100;
+  if(['qty','price','ht','rate'].includes(nm))g('tva').value=Math.round(N(g('ht').value)*N(g('rate').value)/100)||'';
+  if(['qty','price','ht','rate','tva','oth','disc'].includes(nm))g('debit').value=Math.round(N(g('ht').value)+N(g('tva').value)+N(g('oth').value)-N(g('disc').value))||'';
+});
+df.addEventListener('submit',async e=>{
+  e.preventDefault();if(df.dataset.mode==='acct')return saveAcct();
+  const fd=new FormData(df),acct=df.dataset.acct,odoc=df.dataset.doc,oid=df.dataset.id;
+  const r={id:oid||rid()};
+  for(const k of ['d','inv','desc','cat','unit','gd','note','mode'])if(fd.get(k))r[k]=String(fd.get(k)).trim();
+  for(const k of ['qty','price','ht','tva','oth','disc','debit','pay'])if(N(fd.get(k)))r[k]=N(fd.get(k));
+  if(fd.get('ir'))r.ir=1;
+  if(fd.get('dlv')!==null&&String(fd.get('dlv')).trim()!=='')r.dlv=N(fd.get('dlv'));
+  if(!r.d){toast('Date is needed');return}
+  if(!N(r.debit)&&!N(r.pay)&&!N(r.qty)){toast('Enter an amount');return}
+  const old=odoc?S.ledgers[odoc]?.rows.find(x=>x.id===oid):null;if(old?.adj)r.adj=1;
+  dlg.close();
+  const tdoc=odoc&&odoc.split('_')[1]?.slice(0,4)===r.d.slice(0,4)?odoc:targetDoc(acct,r.d);
+  if(odoc&&tdoc!==odoc){const prevA=S.ledgers[odoc].rows;await writeLedger(odoc,prevA.filter(x=>x.id!==oid),acct,'Moved');}
+  const prev=S.ledgers[tdoc]?.rows||[];
+  const rows=prev.some(x=>x.id===r.id)?prev.map(x=>x.id===r.id?r:x):[...prev,r];
+  await writeLedger(tdoc,rows,acct,odoc?'Line updated':(N(r.pay)&&!N(r.debit)?'Payment added':'Invoice added'),odoc&&tdoc!==odoc?undefined:prev);
+});
+function acctForm(id,type){
+  const a=id?S.accounts[id]:{type:type||'creditor',cat:type==='transitor'?'Transitor':'Raw material',cur:'XOF'};
+  const cats=[...new Set([...CATS,...Object.values(S.accounts).map(x=>x.cat)])];
+  df.dataset.mode='acct';df.dataset.acct=id||'';
+  df.innerHTML=`<h2 style="font-size:26px;margin-bottom:12px">${id?'Edit account':'New account'}</h2><div class="fg">
+  <label class="w2">Name<input name="name" value="${esc(a.name||'')}" required></label>
+  <label>Type<select name="type"><option value="creditor"${a.type!=='transitor'?' selected':''}>Creditor (supplier)</option><option value="transitor"${a.type==='transitor'?' selected':''}>Transitor (clearing agent)</option></select></label>
+  <label>Category<input name="cat" value="${esc(a.cat||'')}" list="acats"></label>
+  <label>Currency<input name="cur" value="${esc(a.cur||'XOF')}"></label>
+  <label class="w2">Contact / note<input name="note" value="${esc(a.note||'')}"></label></div>
+  <datalist id="acats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="row" style="justify-content:end;margin-top:14px"><button type="button" class="ghost" id="fcancel">Cancel</button><button class="pri">Save</button></div>`;
+  $('#fcancel').onclick=()=>dlg.close();
+  if(!dlg.open)dlg.showModal();
+}
+dlg.addEventListener('close',()=>{delete df.dataset.mode});
+async function saveAcct(){
+  const fd=new FormData(df);const id=df.dataset.acct||(String(fd.get('name')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)+'-'+rid().slice(0,4));
+  const a={...(S.accounts[id]||{order:900}),name:String(fd.get('name')).trim(),type:fd.get('type'),cat:String(fd.get('cat')).trim()||'Other',cur:String(fd.get('cur')).trim()||'XOF',note:String(fd.get('note')).trim()};
+  if(!a.name)return;
+  if(!S.db||!S.ready.accounts){toast('Saved data not loaded yet');return}
+  dlg.close();
+  try{await S.db.doc('accounts/'+id).set(a);S.accounts[id]=a;UI.acct=id;const v=a.type==='transitor'?'transitors':'creditors';if(UI.view!==v){history.replaceState(null,'','#'+v);UI.view=v}toast('Account saved');render()}catch(e){toast('Could not save: '+(e.message||e))}
+}
+
+/* ---------- export ---------- */
+function saveBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function backupJson(){
+  const docs=[];for(const [col,src] of [['accounts',S.accounts],['ledgers',S.ledgers],['months',S.months]])for(const [id,data] of Object.entries(src))docs.push({col,id,data});
+  docs.push({col:'settings',id:'main',data:S.settings});
+  saveBlob('AP Industry backup '+today()+'.json',new Blob([JSON.stringify({app:'ap-industry-portal',version:1,exported:today(),docs})],{type:'application/json'}));
+}
+let pendingImport=null;
+async function runImport(){
+  const docs=pendingImport;if(!docs)return;const msg=$('#imsg');
+  try{for(let i=0;i<docs.length;i+=50){msg.textContent=`Importing… ${Math.min(i+50,docs.length)} / ${docs.length}`;const {error}=await sb.from(TABLE).upsert(docs.slice(i,i+50).map(d=>({col:d.col,id:d.id,data:d.data})));if(error)throw error}
+    msg.textContent=`Done: ${docs.length} records imported. Reloading…`;pendingImport=null;setTimeout(()=>location.reload(),1200)}
+  catch(e){msg.textContent='Import stopped: '+(e.message||e)}
+}
+async function exportXlsx(){
+  const msg=$('#xmsg');
+  if(!window.XLSX){msg.textContent='Excel library still loading, try again in a moment.';return}
+  const dl={save:async({filename,data})=>saveBlob(filename,data)};
+  const wb=XLSX.utils.book_new();const add=(n,aoa)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),n.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31));
+  const ms=monthIds();
+  add('Sales & TVA',[['Month','Total sales','Exonerated','With TVA (TTC)','HT','TVA','Home use value','Damage value','Promo value'],...ms.map(m=>{const s=salesOf(m);return [mlabel(m),s.total,s.exo,s.taxable,Math.round(s.ht),Math.round(s.tva),s.home,s.dmg,s.promo]})]);
+  add('Stock',[['Month','Product',...MOVE.map(x=>x[1])],...ms.flatMap(m=>P.map(([s,n])=>{const v=stockOf(m,s);return [mlabel(m),n,...MOVE.map(([k])=>N(v[k]))]}))]);
+  add('Exonerated sales',[['Month','Date','Client',...P.map(p=>p[1]),'Amount'],...ms.flatMap(m=>(S.months[m].exo||[]).map(l=>[mlabel(m),l.d,l.client,...P.map(([s])=>N(l[s])),N(l.amt)]))]);
+  for(const y of [...new Set(ms.map(m=>m.slice(0,4)))])add('TVA '+y,[['Month','Collected','Deductible','Adjustment','Net','Payable','Credit c/f','Paid','Paid on','Reference','Still due'],...tvaYear(y).filter(t=>t.has).map(t=>[mlabel(t.m),Math.round(t.col),Math.round(t.ded),t.adj,Math.round(t.net),Math.round(t.payable),Math.round(t.credit),t.paid,t.pd,t.ref,Math.round(t.due)])]);
+  const acc=Object.entries(S.accounts).sort((a,b)=>(a[1].order||999)-(b[1].order||999));
+  add('Creditors index',[['Account','Type','Category','Invoiced','Paid','Balance'],...acc.map(([id,a])=>{const s=acctSum(id);return [a.name,a.type,a.cat,Math.round(s.deb),Math.round(s.pay),Math.round(s.bal)]})]);
+  const used=new Set(wb.SheetNames);
+  for(const [id,a] of acc){let n=a.name.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,28),i=2;while(used.has(n))n=n.slice(0,26)+' '+(i++);used.add(n);
+    add(n,[['Date','Invoice','Description','Category','Qty','Unit','Price','HT','TVA','Other','Discount','Debit','Payment','Balance','Delivered','Godown','Mode','Note','Invoice received'],...acctRows(id).map(r=>[r.d,r.inv||'',r.desc||'',r.cat||'',N(r.qty)||'',r.unit||'',N(r.price)||'',N(r.ht)||'',N(r.tva)||'',N(r.oth)||'',N(r.disc)||'',N(r.debit)||'',N(r.pay)||'',Math.round(r._bal*100)/100,r.dlv??'',r.gd||'',r.mode||'',r.note||'',isInv(r)?(r.ir?'Yes':'MISSING'):''])])}
+  const data=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  try{await dl.save({filename:'AP Industry accounts '+today()+'.xlsx',data:new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});msg.textContent='Saved.'}catch(e){msg.textContent='Download not completed'+(e?.message?': '+e.message:'.')}
+}
+
+/* ---------- Supabase ---------- */
+const SUPABASE_URL='https://fkkmchxgemkzupilzwyc.supabase.co';
+let SUPABASE_KEY='sb_publishable_xZCesdR8WzY-qHjY7beyUQ_VdurBwAX';  // publishable key: safe in the page; data is protected by sign-in + row level security
+const TABLE='portal_docs';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+let sb=null;
+function makeDb(){
+  return {
+    collection:col=>({onSnapshot:(next,err)=>{
+      const map=new Map();
+      const emit=()=>next({docs:[...map.entries()].map(([id,data])=>({id,data:()=>data})),metadata:{fromCache:false}});
+      (async()=>{try{
+        for(let from=0;;from+=1000){const {data,error}=await sb.from(TABLE).select('id,data').eq('col',col).range(from,from+999);if(error)throw error;data.forEach(r=>map.set(r.id,r.data));if(data.length<1000)break}
+        emit();
+        sb.channel('pd-'+col).on('postgres_changes',{event:'*',schema:'public',table:TABLE,filter:'col=eq.'+col},p=>{
+          if(p.eventType==='DELETE'){const id=p.old?.id;if(id)map.delete(id);else return}else map.set(p.new.id,p.new.data);emit()}).subscribe();
+      }catch(e){err&&err(e)}})();
+      return ()=>{};
+    }}),
+    doc:path=>{const i=path.indexOf('/');const col=path.slice(0,i),id=path.slice(i+1);return {
+      set:async data=>{const {error}=await sb.from(TABLE).upsert({col,id,data});if(error)throw error},
+      delete:async()=>{const {error}=await sb.from(TABLE).delete().eq('col',col).eq('id',id);if(error)throw error}
+    }}
+  };
+}
+const gate=$('#gate'),gbody=$('#gbody'),gmsg=$('#gmsg');
+function gateKey(){gate.hidden=false;gmsg.textContent='';gbody.innerHTML=`<p>First time on this computer: paste the <b>anon public</b> key of your Supabase project (Project Settings → API). It is stored only in this browser.</p><label class="note">Supabase key<input id="gkey" autocomplete="off" required></label><button class="pri">Continue</button>`;gate.dataset.step='key'}
+function gateLogin(){gate.hidden=false;gmsg.textContent='';gbody.innerHTML=`<p>Sign in with your Supabase user.</p><label class="note">Email<input id="gemail" type="email" autocomplete="username" required></label><label class="note">Password<input id="gpass" type="password" autocomplete="current-password" required></label><button class="pri">Sign in</button>`;gate.dataset.step='login'}
+$('#gform').addEventListener('submit',async e=>{e.preventDefault();
+  if(gate.dataset.step==='key'){const k=$('#gkey').value.trim();if(!k)return;ls.set('ap_supa_key',k);SUPABASE_KEY=k;startSupabase();return}
+  gmsg.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:$('#gemail').value.trim(),password:$('#gpass').value});
+  if(error){gmsg.textContent='Sign-in failed: '+error.message}
+});
+function startSupabase(){
+  if(!window.supabase){setStatus('Could not load the Supabase library – check the internet connection.');return}
+  const key=SUPABASE_KEY||ls.get('ap_supa_key');if(!key){gateKey();return}
+  sb=window.supabase.createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true}});
+  gate.hidden=true;boot();
+}
+
+/* ---------- data ---------- */
+async function boot(){
+  fillMonths();route();
+  const timer=setTimeout(()=>{if(!S.ready.months)setStatus('Saved data is taking long to load. You are probably signed out or offline – nothing you type will be stored until it loads.')},10000);
+  const db=makeDb();
+  S.db=db;
+  const sub=(col,fn)=>db.collection(col).onSnapshot(snap=>{fn(snap);if(!snap.metadata?.fromCache)S.ready[col]=true;
+    if(['accounts','ledgers','months','settings'].every(k=>S.ready[k])){clearTimeout(timer);setStatus('All data loaded · changes save automatically')}
+    if(col==='months'){if(!UI.mPicked&&S.ready.months){const ms=monthIds();if(ms.length)UI.month=ms[ms.length-1]}fillMonths()}rerenderSoon(120)},err=>setStatus('Could not load '+col+': '+(err?.message||err)));
+  sub('accounts',s=>{S.accounts={};s.docs.forEach(d=>S.accounts[d.id]=d.data())});
+  sub('ledgers',s=>{S.ledgers={};s.docs.forEach(d=>S.ledgers[d.id]=d.data())});
+  sub('months',s=>{const keep={};for(const m of pending)keep[m]=S.months[m];S.months={};s.docs.forEach(d=>S.months[d.id]=JSON.parse(JSON.stringify(d.data())));Object.assign(S.months,keep)});
+  sub('settings',s=>{const d=s.docs.find(x=>x.id==='main');if(d)S.settings=JSON.parse(JSON.stringify(d.data()))});
+}
+H?.snapshot?.(()=>({view:UI.view,month:UI.month,mPicked:UI.mPicked,acct:UI.acct,pf:UI.pf,ly:UI.ly,li:UI.li,bd:UI.bd,cq:UI.cq}));
+const start=d=>{if(d&&d.month)Object.assign(UI,d);fillMonths();route();startSupabase()};
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
